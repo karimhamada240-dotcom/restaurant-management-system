@@ -1,15 +1,32 @@
 # Restaurant Management System
 
-Java Swing application for menus, orders, reservations and payments. Examples of Factory, Builder, Adapter, Proxy and Singleton live under the restaurant package.
+A Java Swing application for managing a menu, taking orders, reserving tables and simulating payments.
 
-## Getting started
+## Try the two roles
 
-Open the RestaurantManagementSystem subfolder in NetBeans and choose Run Project. The entry class is `restaurant.RestaurantApp`. Alternatively, compile all Java sources together with UTF-8 encoding and run that class.
+Start as a **Waiter** and view the menu. Then restart as an **Admin** and add a dish. Both roles use the same menu service. A proxy checks permission before forwarding a change.
 
-## Project files
+Role selection is a classroom exercise. It provides no account authentication. The payment flow uses a simulated card machine.
 
-- Start with `RestaurantManagementSystem/src/restaurant/RestaurantApp.java`.
+## Build and run
 
-## Notes
+Open [RestaurantManagementSystem](RestaurantManagementSystem) in NetBeans, or use PowerShell with a JDK on the path.
 
-Role selection is a classroom demonstration. It does not authenticate real users.
+```powershell
+$src = Get-ChildItem RestaurantManagementSystem/src -Recurse -Filter *.java
+New-Item -ItemType Directory -Force -Path out | Out-Null
+javac -encoding UTF-8 -d out $src.FullName
+java -cp out restaurant.RestaurantApp
+```
+
+## Design decisions
+
+| Question | Pattern | Implementation |
+| --- | --- | --- |
+| Who can edit dishes? | Proxy | [MenuServiceProxy](RestaurantManagementSystem/src/restaurant/proxy/MenuServiceProxy.java) checks the role before a write. |
+| How does a reservation take shape? | Builder | [ReservationBuilder](RestaurantManagementSystem/src/restaurant/builder/ReservationBuilder.java) collects the booking fields. |
+| How can one payment flow accept cards? | Adapter | [CardPaymentAdapter](RestaurantManagementSystem/src/restaurant/adapter/CardPaymentAdapter.java) wraps the card machine. |
+| Which concrete dish gets created? | Factory | [MenuItemFactory](RestaurantManagementSystem/src/restaurant/factory/MenuItemFactory.java) selects a menu item type. |
+| How do panels share orders? | Singleton | [OrderManager](RestaurantManagementSystem/src/restaurant/singleton/OrderManager.java) holds the active orders. |
+
+The [entry point](RestaurantManagementSystem/src/restaurant/RestaurantApp.java) creates the menu service and passes the proxy to the main window.
